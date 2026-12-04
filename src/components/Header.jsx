@@ -4,14 +4,17 @@ function Header({ onMenuClick, activePage }) {
   const pageNames = {
     overview: "Overview",
     targets: "Network Targets",
-    anomalies: "AI Anomalies",
     incidents: "Incidents",
+    anomalies: "AI Anomalies",
+    "log-detection": "Log Detection",
+    "add-target": "Add Network Target",
+    "add-incident": "Create Incident",
   };
 
   return (
     <header className="header">
       <div className="header-left">
-        <button className="menu-button" onClick={onMenuClick} aria-label="Open navigation menu">
+        <button className="menu-button" onClick={onMenuClick} aria-label="Open navigation menu" type="button">
           <Menu size={23} />
         </button>
 

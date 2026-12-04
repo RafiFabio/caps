@@ -5,8 +5,8 @@ import Dashboard from "./pages/Dashboard";
 import NetworkTargets from "./pages/NetworkTargets";
 import AIAnomalies from "./pages/AIAnomalies";
 import Incidents from "./pages/Incidents";
+import LogDetection from "./pages/LogDetection";
 import AddTarget from "./pages/AddTarget";
-import AddIncident from "./pages/AddIncident";
 
 const initialTargets = [
   {
@@ -148,23 +148,6 @@ function App() {
     setTargets((prev) => prev.filter((target) => target.id !== targetId));
   };
 
-  const handleAddIncident = (formData) => {
-    const newIncident = {
-      ...formData,
-      id: `INC-${Date.now()}`,
-      created: "Just now",
-      createdAt: new Date().toISOString(),
-      assignee: formData.assignee || "Unassigned",
-    };
-
-    setIncidents((prev) => [newIncident, ...prev]);
-    setActivePage("incidents");
-  };
-
-  const handleUpdateIncident = (updatedIncident) => {
-    setIncidents((prev) => prev.map((incident) => (incident.id === updatedIncident.id ? updatedIncident : incident)));
-  };
-
   const handleDeleteIncident = (incidentId) => {
     setIncidents((prev) => prev.filter((incident) => incident.id !== incidentId));
   };
@@ -180,6 +163,7 @@ function App() {
             onAddIncident={() => openAddPage("add-incident")}
             onViewIncidents={() => setActivePage("incidents")}
             onViewAnomalies={() => setActivePage("anomalies")}
+            onViewLogAnomalies={() => setActivePage("log-detection")}
           />
         );
 
@@ -189,14 +173,14 @@ function App() {
       case "anomalies":
         return <AIAnomalies />;
 
+      case "log-detection":
+        return <LogDetection />;
+
       case "incidents":
-        return <Incidents incidents={incidents} onAddIncident={() => openAddPage("add-incident")} onUpdateIncident={handleUpdateIncident} onDeleteIncident={handleDeleteIncident} />;
+        return <Incidents incidents={incidents} onAddIncident={() => openAddPage("add-incident")} onDeleteIncident={handleDeleteIncident} />;
 
       case "add-target":
         return <AddTarget onCancel={handleCancelForm} onSubmit={handleAddTarget} />;
-
-      case "add-incident":
-        return <AddIncident targets={targets} onCancel={handleCancelForm} onSubmit={handleAddIncident} />;
 
       default:
         return (
@@ -207,6 +191,7 @@ function App() {
             onAddIncident={() => openAddPage("add-incident")}
             onViewIncidents={() => setActivePage("incidents")}
             onViewAnomalies={() => setActivePage("anomalies")}
+            onViewLogAnomalies={() => setActivePage("log-detection")}
           />
         );
     }
@@ -214,10 +199,10 @@ function App() {
 
   return (
     <div className="app-container">
-      <Sidebar activePage={activePage} setActivePage={setActivePage} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      <Sidebar activePage={activePage} setActivePage={setActivePage} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="main-content">
-        <Header setSidebarOpen={setSidebarOpen} />
+        <Header activePage={activePage} onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="page-content">{renderPage()}</main>
       </div>

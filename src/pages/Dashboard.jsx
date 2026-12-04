@@ -24,13 +24,6 @@ const metrics = [
     icon: BrainCircuit,
     color: "purple",
   },
-  {
-    title: "GLOBAL RTT",
-    value: "24.6 ms",
-    detail: "−3.2 ms vs previous hour",
-    icon: Activity,
-    color: "blue",
-  },
 ];
 
 //contoh data anomali dan insiden
@@ -100,7 +93,7 @@ const defaultIncidents = [
   },
 ];
 
-function Dashboard({ onAddTarget, onAddIncident, targets = [], incidents: addedIncidents = [], onViewIncidents, onViewAnomalies }) {
+function Dashboard({ onAddTarget, targets = [], incidents: addedIncidents = [], onViewIncidents, onViewAnomalies }) {
   const allIncidents = [
     ...addedIncidents.map((incident) => ({
       ...incident,
@@ -128,12 +121,8 @@ function Dashboard({ onAddTarget, onAddIncident, targets = [], incidents: addedI
         </div>
 
         <div className="dashboard-actions" style={{ display: "flex", gap: "12px" }}>
-          <button className="secondary-button" onClick={onAddTarget}>
+          <button className="primary-button" onClick={onAddTarget}>
             + Add Target
-          </button>
-
-          <button className="primary-button" onClick={onAddIncident}>
-            + Add Incident
           </button>
         </div>
       </div>
@@ -292,7 +281,7 @@ function Dashboard({ onAddTarget, onAddIncident, targets = [], incidents: addedI
             <div>
               <div className="section-title">
                 <AlertTriangle size={17} />
-                <h2>Active Incidents</h2>
+                <h2>Incidents</h2>
               </div>
 
               <p>Network issues that require attention</p>

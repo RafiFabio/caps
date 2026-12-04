@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
-import { Search, AlertTriangle, Clock, CheckCircle2, ShieldAlert, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
+import { Search, AlertTriangle, Clock, CheckCircle2, ShieldAlert, MoreHorizontal, Trash2, X } from "lucide-react";
 
-function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIncident }) {
+function Incidents({ incidents = [], onDeleteIncident }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
   const [selectedIncident, setSelectedIncident] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({});
 
   const allIncidents = incidents.map((incident) => ({
     ...incident,
@@ -36,15 +34,11 @@ function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIn
   // Open detail modal
   const openDetail = (incident) => {
     setSelectedIncident(incident);
-    setIsEditing(false);
-    setEditForm({});
   };
 
   // Close modal
   const closeDetail = () => {
     setSelectedIncident(null);
-    setIsEditing(false);
-    setEditForm({});
   };
 
   // Close modal with Escape
@@ -61,54 +55,6 @@ function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIn
       window.removeEventListener("keydown", handleEscape);
     };
   }, []);
-
-  // Start editing
-  const startEdit = () => {
-    setEditForm({
-      title: selectedIncident.title || "",
-      description: selectedIncident.description || "",
-      target: selectedIncident.target || "",
-      priority: selectedIncident.priority || "Medium",
-      status: selectedIncident.status || "Open",
-      assignee: selectedIncident.assignee || "Unassigned",
-    });
-
-    setIsEditing(true);
-  };
-
-  // Handle form changes
-  const handleEditChange = (event) => {
-    const { name, value } = event.target;
-
-    setEditForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  };
-
-  // Save changes
-  const saveEdit = (event) => {
-    event.preventDefault();
-
-    if (!editForm.title.trim()) {
-      window.alert("Incident title tidak boleh kosong.");
-      return;
-    }
-
-    const updatedIncident = {
-      ...selectedIncident,
-      ...editForm,
-      title: editForm.title.trim(),
-      description: editForm.description.trim(),
-    };
-
-    if (onUpdateIncident) {
-      onUpdateIncident(updatedIncident);
-    }
-
-    setSelectedIncident(updatedIncident);
-    setIsEditing(false);
-  };
 
   // Delete incident
   const handleDelete = () => {
@@ -132,8 +78,8 @@ function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIn
           <p>Track, investigate, and manage network incidents.</p>
         </div>
 
-        <button className="primary-button" onClick={onAddIncident}>
-          <ShieldAlert size={15} />
+        <button className="primary-button">
+          <ShieldAlert size={20} />
           Create Incident
         </button>
       </div>
@@ -255,7 +201,7 @@ function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIn
             <div className="detail-modal-header">
               <div>
                 <span className="detail-eyebrow">INCIDENT MANAGEMENT</span>
-                <h2>{isEditing ? "Edit Incident" : "Incident Details"}</h2>
+                <h2>Incident Details</h2>
                 <p>{selectedIncident.id}</p>
               </div>
 
@@ -264,119 +210,50 @@ function Incidents({ incidents = [], onAddIncident, onUpdateIncident, onDeleteIn
               </button>
             </div>
 
-            {isEditing ? (
-              <form className="detail-form" onSubmit={saveEdit}>
-                <label>
-                  Incident Title
-                  <input name="title" value={editForm.title} onChange={handleEditChange} required />
-                </label>
+            <div className="detail-main-info">
+              <div className="detail-large-icon">
+                <AlertTriangle size={28} />
+              </div>
+              <div>
+                <span className={`priority-badge ${selectedIncident.priority.toLowerCase()}`}>{selectedIncident.priority} Priority</span>
+                <h3>{selectedIncident.title}</h3>
+                <p>{selectedIncident.description || "No description provided."}</p>
+              </div>
+            </div>
 
-                <label>
-                  Description
-                  <textarea name="description" value={editForm.description} onChange={handleEditChange} rows={4} />
-                </label>
+            <div className="detail-grid">
+              <div>
+                <span>Incident ID</span>
+                <strong>{selectedIncident.id}</strong>
+              </div>
+              <div>
+                <span>Status</span>
+                <strong>{selectedIncident.status}</strong>
+              </div>
+              <div>
+                <span>Target</span>
+                <strong>{selectedIncident.target || "—"}</strong>
+              </div>
+              <div>
+                <span>Assignee</span>
+                <strong>{selectedIncident.assignee}</strong>
+              </div>
+              <div>
+                <span>Created</span>
+                <strong>{selectedIncident.created}</strong>
+              </div>
+              <div>
+                <span>Priority</span>
+                <strong>{selectedIncident.priority}</strong>
+              </div>
+            </div>
 
-                <label>
-                  Target
-                  <input name="target" value={editForm.target} onChange={handleEditChange} />
-                </label>
-
-                <div className="detail-form-grid">
-                  <label>
-                    Priority
-                    <select name="priority" value={editForm.priority} onChange={handleEditChange}>
-                      <option value="Critical">Critical</option>
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
-                    </select>
-                  </label>
-
-                  <label>
-                    Status
-                    <select name="status" value={editForm.status} onChange={handleEditChange}>
-                      <option value="Open">Open</option>
-                      <option value="Investigating">Investigating</option>
-                      <option value="Acknowledged">Acknowledged</option>
-                      <option value="Resolved">Resolved</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label>
-                  Assignee
-                  <input name="assignee" value={editForm.assignee} onChange={handleEditChange} />
-                </label>
-
-                <div className="detail-modal-actions">
-                  <button type="button" className="detail-cancel-button" onClick={() => setIsEditing(false)}>
-                    Cancel
-                  </button>
-
-                  <button type="submit" className="detail-edit-button">
-                    Save Changes
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <div className="detail-main-info">
-                  <div className="detail-large-icon">
-                    <AlertTriangle size={28} />
-                  </div>
-
-                  <div>
-                    <span className={`priority-badge ${selectedIncident.priority.toLowerCase()}`}>{selectedIncident.priority} Priority</span>
-                    <h3>{selectedIncident.title}</h3>
-                    <p>{selectedIncident.description || "No description provided."}</p>
-                  </div>
-                </div>
-
-                <div className="detail-grid">
-                  <div>
-                    <span>Incident ID</span>
-                    <strong>{selectedIncident.id}</strong>
-                  </div>
-
-                  <div>
-                    <span>Status</span>
-                    <strong>{selectedIncident.status}</strong>
-                  </div>
-
-                  <div>
-                    <span>Target</span>
-                    <strong>{selectedIncident.target || "—"}</strong>
-                  </div>
-
-                  <div>
-                    <span>Assignee</span>
-                    <strong>{selectedIncident.assignee}</strong>
-                  </div>
-
-                  <div>
-                    <span>Created</span>
-                    <strong>{selectedIncident.created}</strong>
-                  </div>
-
-                  <div>
-                    <span>Priority</span>
-                    <strong>{selectedIncident.priority}</strong>
-                  </div>
-                </div>
-
-                <div className="detail-modal-actions">
-                  <button className="detail-delete-button" onClick={handleDelete}>
-                    <Trash2 size={15} />
-                    Delete
-                  </button>
-
-                  <button className="detail-edit-button" onClick={startEdit}>
-                    <Pencil size={15} />
-                    Edit Incident
-                  </button>
-                </div>
-              </>
-            )}
+            <div className="detail-modal-actions">
+              <button className="detail-delete-button" onClick={handleDelete}>
+                <Trash2 size={15} />
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

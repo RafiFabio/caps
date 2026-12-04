@@ -1,10 +1,11 @@
-import { LayoutDashboard, Network, BrainCircuit, AlertTriangle, Settings, X, Activity } from "lucide-react";
+import { LayoutDashboard, Network, BrainCircuit, AlertTriangle, Settings, X, Activity, Siren } from "lucide-react";
 
 const menuItems = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "targets", label: "Network Targets", icon: Network },
-  { id: "anomalies", label: "AI Anomalies", icon: BrainCircuit },
   { id: "incidents", label: "Incidents", icon: AlertTriangle },
+  { id: "anomalies", label: "Anomalies", icon: BrainCircuit },
+  { id: "log-detection", label: "Log Detection", icon: Siren },
 ];
 
 function Sidebar({ activePage, setActivePage, isOpen, onClose }) {
@@ -23,7 +24,7 @@ function Sidebar({ activePage, setActivePage, isOpen, onClose }) {
             <span>NETWORK INTELLIGENCE</span>
           </div>
 
-          <button className="close-sidebar" onClick={onClose}>
+          <button className="close-sidebar" onClick={onClose} aria-label="Close navigation menu" type="button">
             <X size={21} />
           </button>
         </div>
@@ -46,6 +47,7 @@ function Sidebar({ activePage, setActivePage, isOpen, onClose }) {
             return (
               <button
                 key={item.id}
+                type="button"
                 className={`nav-item ${activePage === item.id ? "active" : ""}`}
                 onClick={() => {
                   setActivePage(item.id);

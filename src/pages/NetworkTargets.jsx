@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Plus, Network, Globe, Server, Wifi, RefreshCw, MoreHorizontal, Pencil, Trash2, X, MapPin, Activity, Clock, ShieldCheck } from "lucide-react";
+import { Search, Plus, Network, Globe, MoreHorizontal, Pencil, Trash2, X, MapPin, Activity, Clock, ShieldCheck } from "lucide-react";
 
 function NetworkTargets({ targets = [], onAddTarget, onUpdateTarget, onDeleteTarget }) {
   const [search, setSearch] = useState("");
@@ -19,12 +19,6 @@ function NetworkTargets({ targets = [], onAddTarget, onUpdateTarget, onDeleteTar
 
     return matchesSearch && matchesFilter;
   });
-
-  const onlineCount = targets.filter((target) => normalizedStatus(target.status) === "Online").length;
-
-  const degradedCount = targets.filter((target) => normalizedStatus(target.status) === "Degraded").length;
-
-  const offlineCount = targets.filter((target) => normalizedStatus(target.status) === "Offline").length;
 
   const openDetail = (target) => {
     setSelectedTarget(target);
@@ -117,48 +111,6 @@ function NetworkTargets({ targets = [], onAddTarget, onUpdateTarget, onDeleteTar
           <Plus size={15} />
           Add Target
         </button>
-      </div>
-
-      <div className="target-summary-grid">
-        <div className="target-summary-card">
-          <div className="target-summary-icon cyan">
-            <Network size={19} />
-          </div>
-          <div>
-            <p>Total Targets</p>
-            <h2>{targets.length}</h2>
-          </div>
-        </div>
-
-        <div className="target-summary-card">
-          <div className="target-summary-icon green">
-            <Wifi size={19} />
-          </div>
-          <div>
-            <p>Online</p>
-            <h2>{onlineCount}</h2>
-          </div>
-        </div>
-
-        <div className="target-summary-card">
-          <div className="target-summary-icon orange">
-            <RefreshCw size={19} />
-          </div>
-          <div>
-            <p>Degraded</p>
-            <h2>{degradedCount}</h2>
-          </div>
-        </div>
-
-        <div className="target-summary-card">
-          <div className="target-summary-icon red">
-            <Server size={19} />
-          </div>
-          <div>
-            <p>Offline</p>
-            <h2>{offlineCount}</h2>
-          </div>
-        </div>
       </div>
 
       <section className="dashboard-panel target-panel">
